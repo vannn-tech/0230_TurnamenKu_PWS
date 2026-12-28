@@ -8,10 +8,11 @@ Express.js, PostgreSQL, dan Sequelize.
 | | |
 |---|---|
 | Nama / NIM | Jovan Razan Praditya / 20240140230 |
-| Link Vercel (API) | https://GANTI-DENGAN-LINK-VERCEL.vercel.app |
-| Swagger UI | https://GANTI-DENGAN-LINK-VERCEL.vercel.app/api-docs |
-| ERD (Google Docs) | GANTI-DENGAN-LINK-GDOCS |
-| Use Case (Google Docs) | GANTI-DENGAN-LINK-GDOCS |
+| Repository | https://github.com/vannn-tech/0230_TurnamenKu_PWS |
+| Link Vercel (API) | https://0230-turnamen-ku-pws.vercel.app |
+| Swagger UI | https://0230-turnamen-ku-pws.vercel.app/api-docs |
+| ERD (Google Docs) | GANTI-DENGAN-LINK-GDOCS-ERD |
+| Use Case (Google Docs) | GANTI-DENGAN-LINK-GDOCS-USECASE |
 
 ## Teknologi
 Node.js, Express 5, PostgreSQL (Supabase), Sequelize, JWT (`jsonwebtoken`), `bcrypt`, Swagger UI / OpenAPI 3.0.3, Vercel.
@@ -22,7 +23,7 @@ Node.js, Express 5, PostgreSQL (Supabase), Sequelize, JWT (`jsonwebtoken`), `bcr
 - **5 fitur CRUDS**: Turnamen, Tim, Pemain, Pertandingan (termasuk input skor), Pengumuman. Semua memiliki Search (`q`) dan pagination.
 - **Klasemen otomatis**: dihitung setiap diminta dari pertandingan berstatus `selesai` (menang 3, seri 1, kalah 0).
 - **Validasi input**, status HTTP yang konsisten (200, 201, 400, 401, 403, 404, 409, 503, 500), dan format respons seragam.
-- **Dokumentasi Swagger** di `/api-docs` (28 endpoint, skema Bearer Token).
+- **Dokumentasi Swagger** di `/api-docs` (28 endpoint, skema Bearer Token). File Swagger UI disimpan di `public/swagger`, bukan dari CDN.
 
 ## Struktur proyek
 ```
@@ -35,6 +36,8 @@ Node.js, Express 5, PostgreSQL (Supabase), Sequelize, JWT (`jsonwebtoken`), `bcr
 ├── middleware/               # auth (JWT, peran), ownership, errorHandler
 ├── utils/                    # validator, pagination, token, klasemen, response
 ├── docs/                     # openapi.js, swagger.js, diagram/ (ERD, Use Case)
+├── public/swagger/           # file Swagger UI (dimuat dari domain sendiri)
+├── screenshots/              # bukti deployment dan pengujian
 ├── database/                 # schema.sql, seed.sql
 └── tests/                    # unit test klasemen, smoke test Swagger, test integrasi
 ```
@@ -44,6 +47,10 @@ Node.js, Express 5, PostgreSQL (Supabase), Sequelize, JWT (`jsonwebtoken`), `bcr
 Relasi satu-ke-banyak, aturan hapus sesuai SRS Tabel 13. Klasemen tidak disimpan sebagai tabel.
 
 ![ERD](docs/diagram/ERD_TurnamenKu.png)
+
+## Use Case
+
+![Use Case](docs/diagram/UseCase_TurnamenKu.png)
 
 ## Menjalankan di lokal
 1. Install Node.js (LTS) dan PostgreSQL, lalu buat database kosong `turnamenku` di pgAdmin.
@@ -56,7 +63,7 @@ Relasi satu-ke-banyak, aturan hapus sesuai SRS Tabel 13. Klasemen tidak disimpan
 Menjalankan test: `npm test` (unit dan smoke test, tanpa database). Test lengkap ke database: `RUN_INTEGRATION=1 npm test`
 (PowerShell: `$env:RUN_INTEGRATION=1; npm test`).
 
-## Akun uji (dari `database/seed.sql`, password `Password123`)
+## Akun uji lokal (dari `database/seed.sql`, password `Password123`)
 | Peran | Email |
 |---|---|
 | Panitia | panitia@example.com |
@@ -102,32 +109,53 @@ Error: `{ "success": false, "message": "...", "errors": [{ "field": "...", "mess
 
 ## Deployment (Vercel + Supabase)
 Environment Variables di Vercel: `POSTGRES_URL` (dari Supabase), `JWT_SECRET`, `JWT_EXPIRES=15m`, `PANITIA_CODE`.
-Tabel dibuat otomatis pada request pertama. Jalankan `database/seed.sql` di Supabase SQL Editor untuk data uji.
+Tabel dibuat otomatis pada request pertama. Jalankan `database/seed.sql` di Supabase SQL Editor untuk data uji (opsional).
 
 ### Bukti deployment dan pengujian
-> Ganti bagian ini dengan screenshot milik sendiri (lihat PANDUAN_PENGERJAAN.md).
+Semua pengujian dilakukan pada API yang sudah online di Vercel (`https://0230-turnamen-ku-pws.vercel.app`) dengan database Supabase.
+Nilai rahasia (kode panitia dan refresh token) disamarkan.
 
-| Bukti | Screenshot |
-|---|---|
-| Dashboard Vercel (status Ready, domain) | `![Dashboard Vercel](screenshots/vercel-dashboard.png)` |
-| Swagger UI online | `![Swagger](screenshots/swagger.png)` |
-| Postman: login | `![Login](screenshots/postman-login.png)` |
-| Postman: GET turnamen (dengan token) | `![GET turnamen](screenshots/postman-get-turnamen.png)` |
-| Postman: POST turnamen oleh Panitia (201) | `![POST turnamen](screenshots/postman-post-turnamen.png)` |
-| Postman: POST oleh Peserta (403) | `![403](screenshots/postman-403.png)` |
-| Postman: klasemen | `![Klasemen](screenshots/postman-klasemen.png)` |
+**1. Dashboard Vercel**: deployment berstatus Ready pada environment Production.
+
+![Dashboard Vercel](screenshots/01-vercel-dashboard.png)
+
+**2. Swagger UI online**: dokumentasi 28 endpoint di `/api-docs`.
+
+![Swagger UI online](screenshots/02-swagger-online.png)
+
+**3. Login (200)**: mengembalikan `access_token` dan `refresh_token`.
+
+![Login 200](screenshots/03-login-200.png)
+
+**4. GET `/api/turnamen` (200)**: daftar turnamen dengan Bearer token dan pagination.
+
+![GET turnamen 200](screenshots/04-get-turnamen-200.png)
+
+**5. POST `/api/turnamen` oleh Panitia (201)**: turnamen berhasil dibuat.
+
+![POST turnamen 201](screenshots/05-post-turnamen-201.png)
+
+**6. POST `/api/turnamen` oleh Peserta (403)**: otorisasi berdasarkan peran menolak akses.
+
+![Peserta 403](screenshots/06-peserta-403.png)
+
+**7. GET `/api/turnamen/1/klasemen` (200)**: klasemen dihitung otomatis dari pertandingan selesai (FT United 3 poin, FK Garuda 0 poin).
+
+![Klasemen 200](screenshots/07-klasemen-200.png)
 
 ## Progres mingguan
-| Minggu | Pertemuan | Pekerjaan | Commit |
-|---|---|---|---|
-| 1 | 9 | Setup project, konfigurasi database, model Sequelize | `hash` |
-| 2 | 10 | Autentikasi (register, login, refresh token, logout) dan middleware | `hash` |
-| 3 | 11 | CRUDS Turnamen, Tim, Pemain | `hash` |
-| 4 | 12 | CRUDS Pertandingan, klasemen otomatis, Pengumuman | `hash` |
-| 5 | 13 | Swagger/OpenAPI, schema.sql, seed.sql | `hash` |
-| 6 | 14 | Pengujian dan perbaikan | `hash` |
-| 7 | 15 | Deployment Vercel + Supabase | `hash` |
-| 8 | 16 | Finalisasi README dan dokumentasi | `hash` |
+Riwayat lengkap ada di tab Commits repository. Berikut ringkasan pekerjaan per tahap.
+
+| Tahap | Pekerjaan | Commit terkait |
+|---|---|---|
+| 1 | Setup project, konfigurasi database, model Sequelize, server Express dan penanganan error | `feat: server Express dan penanganan error ...` |
+| 2 | Autentikasi (register, login, refresh token, logout), middleware JWT dan peran | `feat: ...` (auth, middleware) |
+| 3 | CRUDS Turnamen, Tim, Pemain | `feat: CRUDS tim`, `feat: CRUDS pemain` |
+| 4 | CRUDS Pertandingan dan input skor, klasemen otomatis, Pengumuman, routing 28 endpoint | `feat: CRUDS pertandingan dan input skor`, `feat: klasemen otomatis`, `feat: CRUDS pengumuman`, `feat: routing 28 endpoint` |
+| 5 | Dokumentasi OpenAPI dan Swagger UI, schema.sql, seed.sql | `docs: spesifikasi OpenAPI`, `docs: Swagger UI`, `feat: skema database SQL`, `feat: data uji` |
+| 6 | Pengujian: unit test klasemen, smoke test Swagger, test integrasi API | `test: unit test klasemen dan smoke test Swagger`, `test: test integrasi API` |
+| 7 | Deployment Vercel + Supabase, ERD dan Use Case | `docs: tambah ERD dan use case` |
+| 8 | Perbaikan Swagger (file lokal, tanpa CDN) dan finalisasi README | `fix: muat Swagger UI dari file lokal`, `docs: README final` |
 
 ## Catatan keselarasan dengan SRS
 - SRS menyebut MySQL; sesuai ketentuan mata kuliah Web Service, database yang dipakai adalah PostgreSQL. Nama tabel, kolom, dan aturan relasi mengikuti kamus data SRS.
