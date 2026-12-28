@@ -11,8 +11,8 @@ Express.js, PostgreSQL, dan Sequelize.
 | Repository | https://github.com/vannn-tech/0230_TurnamenKu_PWS |
 | Link Vercel (API) | https://0230-turnamen-ku-pws.vercel.app |
 | Swagger UI | https://0230-turnamen-ku-pws.vercel.app/api-docs |
-| ERD (Google Docs) | GANTI-DENGAN-LINK-GDOCS-ERD |
-| Use Case (Google Docs) | GANTI-DENGAN-LINK-GDOCS-USECASE |
+| ERD (Google Docs) | https://docs.google.com/document/d/14LbDqORNSCTMeC_J_KwA37ZZ0bp4qe--/edit?usp=sharing |
+| Use Case (Google Docs) | https://docs.google.com/document/d/1Z320GBHtI_X934fuz9Q0L60E5JvlXM-S/edit?usp=sharing |
 
 ## Teknologi
 Node.js, Express 5, PostgreSQL (Supabase), Sequelize, JWT (`jsonwebtoken`), `bcrypt`, Swagger UI / OpenAPI 3.0.3, Vercel.
