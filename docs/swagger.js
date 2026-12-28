@@ -2,14 +2,18 @@ const express = require("express");
 const spec = require("./openapi");
 
 const router = express.Router();
-const swaggerCDN = "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0";
+const path = require("path");
+
+// File Swagger UI (swagger-ui-dist 5.36.0) disimpan di public/swagger agar dimuat dari domain yang sama.
+const swaggerAssets = "/swagger";
 
 // Dokumen OpenAPI dapat dibaca oleh Swagger UI, Postman, atau client lain.
 router.get("/openapi.json", (req, res) => {
   res.json(spec);
 });
 
-// Aset Swagger UI dimuat dari CDN agar tidak bergantung pada file statis di Vercel.
+router.use("/swagger", express.static(path.join(__dirname, "..", "public", "swagger")));
+
 router.get("/api-docs", (req, res) => {
   res.type("html").send(`<!DOCTYPE html>
 <html lang="id">
@@ -17,11 +21,12 @@ router.get("/api-docs", (req, res) => {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TurnamenKu API - Swagger UI</title>
-  <link rel="stylesheet" href="${swaggerCDN}/swagger-ui.css">
+  <link rel="icon" type="image/png" href="${swaggerAssets}/favicon-32x32.png">
+  <link rel="stylesheet" href="${swaggerAssets}/swagger-ui.css">
 </head>
 <body>
   <div id="swagger-ui"></div>
-  <script src="${swaggerCDN}/swagger-ui-bundle.js"></script>
+  <script src="${swaggerAssets}/swagger-ui-bundle.js"></script>
   <script>
     window.onload = function () {
       SwaggerUIBundle({
